@@ -297,11 +297,11 @@ def reg_review():
 
 @app.route("/submit_review_post", methods=["POST"])
 def submit_review_post():
-    user_id = session.get("id")
-    if not user_id:
+    if not session.get("id"):
         return redirect(url_for("login"))
 
     form = request.form
+    user_id = form.get("user_id", "").strip()  # HTML 폼에서 직접 입력한 아이디 사용
     product = form.get("product", "").strip()
     title = form.get("title", "").strip()
     content = form.get("content", "").strip()
@@ -309,8 +309,8 @@ def submit_review_post():
     order_id = form.get("order", "").strip()  # 없으면 ""
 
     item_names = {i["name"] for i in DB.get_items()}
-    if product not in item_names or not title or not content or not 1 <= rating <= 5:
-        flash("입력 내용을 다시 확인해 주세요. (상품명은 등록된 상품 중에서 골라 주세요)")
+    if not user_id or product not in item_names or not title or not content or not 1 <= rating <= 5:
+        flash("입력 내용을 다시 확인해 주세요. (아이디와 등록된 상품명을 정확히 입력해 주세요)")
         return redirect(url_for("reg_review", product=product, order=order_id))
 
     files = [f for f in request.files.getlist("file_input") if f and f.filename]

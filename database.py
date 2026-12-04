@@ -49,7 +49,6 @@ class DBhandler:
             "email": data.get('email', ''),
             "img_path": img_path,
             "desc": data.get('desc', ''),
-            "order": to_int(data.get('order'), 999),
         }
         self.db.child("item").child(name).set(item_info)
         return True
@@ -58,7 +57,6 @@ class DBhandler:
         item = dict(value)
         item["name"] = name
         item["price"] = to_int(item.get("price"))
-        item["order"] = to_int(item.get("order"), 999)
         item["status"] = str(item.get("status", "준비중")).replace(" ", "")
         return item
     
@@ -66,7 +64,7 @@ class DBhandler:
         snap = self.db.child("item").get()
         entries = snap.each() or []
         items = [self._clean_item(res.key(), res.val()) for res in entries]
-        items.sort(key=lambda x: (x["order"], x["name"]))
+        items.sort(key=lambda x: x["name"])
         return items
     
     def get_item(self, name):
